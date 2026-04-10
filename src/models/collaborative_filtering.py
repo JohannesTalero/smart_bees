@@ -8,17 +8,25 @@ from scipy.sparse import csr_matrix
 from sklearn.neighbors import NearestNeighbors
 
 
-def build_user_item_sparse(pivot: pd.DataFrame) -> tuple[csr_matrix, dict, dict]:
+def build_user_item_sparse(
+    pivot: pd.DataFrame,
+) -> tuple[csr_matrix, dict[int, str], dict[int, str], dict[str, int]]:
     """
     Construir matriz dispersa usuario-item.
-    Retorna: (matriz, user2idx, product2idx)
+
+    Returns
+    -------
+    matrix : csr_matrix
+    idx2user : dict[int, str]   – índice de fila  -> customer_id
+    idx2product : dict[int, str] – índice de columna -> product_id
+    user2idx : dict[str, int]   – customer_id -> índice de fila
     """
     users = pivot["customer_id"].astype("category")
     products = pivot["product_id"].astype("category")
-    user2idx = dict(enumerate(users.cat.categories))
-    product2idx = dict(enumerate(products.cat.categories))
-    idx2user = {v: k for k, v in user2idx.items()}
-    idx2product = {v: k for k, v in product2idx.items()}
+
+    idx2user = dict(enumerate(users.cat.categories))
+    idx2product = dict(enumerate(products.cat.categories))
+    user2idx = {v: k for k, v in idx2user.items()}
 
     rows = users.cat.codes.values
     cols = products.cat.codes.values
@@ -26,9 +34,9 @@ def build_user_item_sparse(pivot: pd.DataFrame) -> tuple[csr_matrix, dict, dict]
 
     matrix = csr_matrix(
         (values, (rows, cols)),
-        shape=(len(user2idx), len(product2idx))
+        shape=(len(idx2user), len(idx2product)),
     )
-    return matrix, idx2user, idx2product
+    return matrix, idx2user, idx2product, user2idx
 
 
 def fit_knn(matrix: csr_matrix, n_neighbors: int = 20, metric: str = "cosine") -> NearestNeighbors:

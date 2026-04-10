@@ -27,5 +27,8 @@ data/processed/
 .DS_Store
 Thumbs.db
 
+# Secrets
+.env
+
 # Streamlit
 .streamlit/secrets.toml
